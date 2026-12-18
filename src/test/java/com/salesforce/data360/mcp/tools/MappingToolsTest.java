@@ -285,12 +285,7 @@ class MappingToolsTest {
         );
         when(client.patch(anyString(), any(), eq(Map.class))).thenReturn(mockResponse);
 
-        FieldMappingInput fieldMapping = new FieldMappingInput();
-        fieldMapping.setSourceFieldDeveloperName("MailingCity__c");
-        fieldMapping.setTargetFieldDeveloperName("ssot__CityId__c");
-
-        FieldMappingAddRequest request = new FieldMappingAddRequest();
-        request.setFieldMappings(List.of(fieldMapping));
+        FieldMappingAddRequest request = validFieldMappingAddRequest();
 
         // When
         String result = mappingTools.addFieldMappings("Contact_map_CPA_123", request, null);
@@ -298,8 +293,16 @@ class MappingToolsTest {
         // Then
         assertThat(result).contains("Contact_map_CPA_123", "MailingCity__c");
         ArgumentCaptor<String> pathCaptor = ArgumentCaptor.forClass(String.class);
-        verify(client).patch(pathCaptor.capture(), any(), eq(Map.class));
+        ArgumentCaptor<Map> bodyCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(client).patch(pathCaptor.capture(), bodyCaptor.capture(), eq(Map.class));
         assertThat(pathCaptor.getValue()).isEqualTo("/ssot/data-model-object-mappings/Contact_map_CPA_123/field-mappings");
+
+        Map body = bodyCaptor.getValue();
+        assertThat(body).containsKeys("sourceEntityDeveloperName", "targetEntityDeveloperName", "fieldMapping");
+        assertThat(body.get("sourceEntityDeveloperName")).isEqualTo("Contact_Home__dll");
+        assertThat(body.get("targetEntityDeveloperName")).isEqualTo("ssot__ContactPointAddress__dlm");
+        assertThat(body).doesNotContainKey("fieldMappings");
+        assertThat((List<?>) body.get("fieldMapping")).hasSize(1);
     }
 
     @Test
@@ -308,8 +311,7 @@ class MappingToolsTest {
         Map<String, Object> mockResponse = Map.of("developerName", "Contact_map_CPA_123");
         when(client.patch(anyString(), any(), eq(Map.class))).thenReturn(mockResponse);
 
-        FieldMappingAddRequest request = new FieldMappingAddRequest();
-        request.setFieldMappings(List.of());
+        FieldMappingAddRequest request = validFieldMappingAddRequest();
 
         // When
         String result = mappingTools.addFieldMappings("Contact_map_CPA_123", request, DEFAULT_DATASPACE);
@@ -319,19 +321,41 @@ class MappingToolsTest {
     }
 
     @Test
+    void testAddFieldMappings_missingSourceEntity_returnsErrorWithoutPatch() {
+        FieldMappingAddRequest request = validFieldMappingAddRequest();
+        request.setSourceEntityDeveloperName(null);
+
+        String result = mappingTools.addFieldMappings("Contact_map_CPA_123", request, null);
+
+        assertThat(result).contains("error", "sourceEntityDeveloperName is required");
+        verify(client, never()).patch(anyString(), any(), eq(Map.class));
+    }
+
+    @Test
     void testAddFieldMappings_error() {
         // Given
         when(client.patch(anyString(), any(), eq(Map.class)))
             .thenThrow(new ApiException(400, "Invalid field mapping", "/ssot/data-model-object-mappings/X/field-mappings"));
 
-        FieldMappingAddRequest request = new FieldMappingAddRequest();
-        request.setFieldMappings(List.of());
+        FieldMappingAddRequest request = validFieldMappingAddRequest();
 
         // When
         String result = mappingTools.addFieldMappings("X", request, null);
 
         // Then
         assertThat(result).contains("error", "400");
+    }
+
+    private static FieldMappingAddRequest validFieldMappingAddRequest() {
+        FieldMappingInput fieldMapping = new FieldMappingInput();
+        fieldMapping.setSourceFieldDeveloperName("MailingCity__c");
+        fieldMapping.setTargetFieldDeveloperName("ssot__CityId__c");
+
+        FieldMappingAddRequest request = new FieldMappingAddRequest();
+        request.setSourceEntityDeveloperName("Contact_Home__dll");
+        request.setTargetEntityDeveloperName("ssot__ContactPointAddress__dlm");
+        request.setFieldMapping(List.of(fieldMapping));
+        return request;
     }
 
     // ── deleteFieldMapping tests ────────────────────────────────────────

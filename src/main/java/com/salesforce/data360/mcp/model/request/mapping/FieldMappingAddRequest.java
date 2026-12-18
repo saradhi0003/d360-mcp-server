@@ -27,14 +27,36 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class FieldMappingAddRequest {
 
-    @McpToolParam(description = "Array of field mappings to add between source DLO and target DMO fields")
-    private List<FieldMappingInput> fieldMappings;
+    @McpToolParam(description = "Source entity developer name (DLO name)")
+    private String sourceEntityDeveloperName;
 
-    public List<FieldMappingInput> getFieldMappings() {
-        return fieldMappings;
+    @McpToolParam(description = "Target entity developer name (DMO name)")
+    private String targetEntityDeveloperName;
+
+    @McpToolParam(description = "Array of field mappings to add between source DLO and target DMO fields")
+    private List<FieldMappingInput> fieldMapping;
+
+    public String getSourceEntityDeveloperName() {
+        return sourceEntityDeveloperName;
     }
 
-    public void setFieldMappings(List<FieldMappingInput> fieldMappings) {
-        this.fieldMappings = fieldMappings;
+    public void setSourceEntityDeveloperName(String sourceEntityDeveloperName) {
+        this.sourceEntityDeveloperName = sourceEntityDeveloperName;
+    }
+
+    public String getTargetEntityDeveloperName() {
+        return targetEntityDeveloperName;
+    }
+
+    public void setTargetEntityDeveloperName(String targetEntityDeveloperName) {
+        this.targetEntityDeveloperName = targetEntityDeveloperName;
+    }
+
+    public List<FieldMappingInput> getFieldMapping() {
+        return fieldMapping;
+    }
+
+    public void setFieldMapping(List<FieldMappingInput> fieldMapping) {
+        this.fieldMapping = fieldMapping;
     }
 }

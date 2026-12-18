@@ -29,6 +29,7 @@ import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -170,13 +171,19 @@ public class MappingTools {
     @ApiEndpoint(path = "/ssot/data-model-object-mappings/{mappingName}/field-mappings", verb = "PATCH")
     @McpTool(
         name = "d360_dmo_field_mapping_add",
-        description = "Add field mappings to an existing object mapping between a DLO and DMO."
+        description = "Add field mappings to an existing object mapping between a DLO and DMO. "
+            + "Requires sourceEntityDeveloperName (DLO), targetEntityDeveloperName (DMO), and at least one fieldMapping pair."
     )
     public String addFieldMappings(
         @McpToolParam(description = "Developer name of the object mapping (e.g. Contact_00D000000000000_map_ContactPointAddress_1714460254874)") String mappingName,
         @McpToolParam(description = "The request body for field mapping creation") FieldMappingAddRequest request,
         @McpToolParam(description = "Dataspace name", required = false) String dataspace
     ) {
+        String validationError = validateFieldMappingAddRequest(request);
+        if (validationError != null) {
+            return JsonUtil.toJson(Map.of("error", validationError));
+        }
+
         try {
             Map<String, Object> body = JsonUtil.toMap(request);
 
@@ -189,6 +196,27 @@ public class MappingTools {
         } catch (ApiException e) {
             return ToolUtils.errorResponse(e);
         }
+    }
+
+    private static String validateFieldMappingAddRequest(FieldMappingAddRequest request) {
+        if (request == null) {
+            return "request is required";
+        }
+        if (isBlank(request.getSourceEntityDeveloperName())) {
+            return "sourceEntityDeveloperName is required";
+        }
+        if (isBlank(request.getTargetEntityDeveloperName())) {
+            return "targetEntityDeveloperName is required";
+        }
+        List<?> fieldMapping = request.getFieldMapping();
+        if (fieldMapping == null || fieldMapping.isEmpty()) {
+            return "fieldMapping is required and must not be empty";
+        }
+        return null;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     /**

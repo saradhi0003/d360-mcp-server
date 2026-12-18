@@ -192,7 +192,6 @@ public class ToolMetadataDriftTest {
         "d360_dlo_create",
         "d360_dlo_update",
         "d360_dmo_create",
-        "d360_dmo_field_mapping_add",
         "d360_dmo_update",
         "d360_ir_full_update",
         "d360_ir_publish",
