@@ -731,6 +731,17 @@
       }
     ]
   },
+  "d360_dmo_field_mapping_add": {
+    "sourceEntityDeveloperName": "Contact_Home__dll",
+    "targetEntityDeveloperName": "ssot__ContactPointAddress__dlm",
+    "fieldMapping": [
+      {
+        "sourceFieldDeveloperName": "MailingCity__c",
+        "targetFieldDeveloperName": "ssot__CityId__c"
+      }
+    ],
+    "_note": "Pass mappingName as a tool parameter (object mapping developer name). Optional dataspace query param via the dataspace tool parameter."
+  },
   "d360_dmo_mapping_create": {
     "sourceEntityDeveloperName": "Account_00D000000000000__dll",
     "targetEntityDeveloperName": "ssot__Account__dlm",
